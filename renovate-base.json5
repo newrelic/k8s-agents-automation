@@ -113,10 +113,14 @@
       "schedule": ["on the first day of the month"],
     },
     {
-      // Group non-major GitHub Actions bumps, including the helm version set through `azure/setup-helm`
+      // Group minor/patch GitHub Actions bumps, including the helm version set through `azure/setup-helm`
       // (`uses-with`), into one weekly PR. Majors stay separate PRs so they get reviewed on their own.
+      // Digest/pin updates are left out because the automerge rules above only cover patch and minor, and a
+      // group only auto-merges if every member does. The Minikube action is excluded so it stays in its own
+      // group (later rules win, and this one comes after it).
       "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": ["!manusa/actions-setup-minikube"],
       "groupName": "github actions non-major",
       "schedule": ["before 6am on monday"],
     },
