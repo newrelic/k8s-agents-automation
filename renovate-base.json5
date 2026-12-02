@@ -20,6 +20,11 @@
   // Run `go mod tidy` after go.mod updates so PRs don't fail the check-tidy target.
   "postUpdateOptions": ["gomodUpdateImportPaths", "gomodTidy"],
   "timezone": "America/Los_Angeles",
+  // Security-alert updates get their own branch per dependency by default (`...-vulnerability`),
+  // which bypasses every group below. Group them into one PR; they are still raised immediately.
+  "vulnerabilityAlerts": {
+    "groupName": "security updates",
+  },
   // The rules defined here will be used in all core-int repositories, so they should be valid
   // for all of them.
   "packageRules": [
@@ -106,6 +111,18 @@
       "matchUpdateTypes": ["digest"],
       "groupName": "go digest updates",
       "schedule": ["on the first day of the month"],
+    },
+    {
+      // Group minor/patch GitHub Actions bumps, including the helm version set through `azure/setup-helm`
+      // (`uses-with`), into one weekly PR. Majors stay separate PRs so they get reviewed on their own.
+      // Digest/pin updates are left out because the automerge rules above only cover patch and minor, and a
+      // group only auto-merges if every member does. The Minikube action is excluded so it stays in its own
+      // group (later rules win, and this one comes after it).
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": ["!manusa/actions-setup-minikube"],
+      "groupName": "github actions non-major",
+      "schedule": ["before 6am on monday"],
     },
     {
       // k8s.io staging modules (api, apimachinery, client-go, ...) stay on v0.x forever; their old
